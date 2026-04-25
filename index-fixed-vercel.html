@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stillas‑kalkulator – Tilbud</title>
+  <style>
+    :root{
+      --blue1:#0b2a6f; --blue2:#1f4fd8;
+      --blueSoft:#eef5ff; --green:#1a7f37;
+      --border:#d6e3ff; --bg:#f2f5fb;
+      --text:#1f2937; --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;padding:20px;background:var(--bg);font-family:Segoe UI,Arial,sans-serif;color:var(--text)}
+    .app{max-width:1400px;margin:auto;background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.18);overflow:hidden}
+    .header{padding:28px 32px;background:linear-gradient(90deg,var(--blue1),var(--blue2));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px}
+    .header h1{margin:0;font-size:34px;font-weight:900}
+    .header p{margin:6px 0 0;font-size:15px;opacity:.9}
+    .header img{height:50px;max-width:220px;background:white;border-radius:8px;padding:6px}
+    input:focus,select:focus,textarea:focus{outline:3px solid rgba(31,79,216,.18);border-color:var(--blue2)}
+
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 28px;background:#f8fbff;border-bottom:1px solid var(--border)}
+    .meta label{font-size:13px;font-weight:700;color:var(--muted)}
+    .meta input{padding:10px;border-radius:8px;border:1px solid var(--border)}
+
+    .modebar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px;background:var(--blueSoft);border-bottom:1px solid var(--border)}
+    .modes{display:inline-flex;background:#fff;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--border)}
+    .modes button{padding:10px 22px;border:none;background:transparent;border-radius:999px;font-weight:800;cursor:pointer}
+    .modes button.active{background:linear-gradient(90deg,var(--blue2),#7fb3ff);color:#fff}
+    .actions{display:flex;gap:10px}
+    .actions button{padding:8px 14px;border:none;border-radius:8px;background:var(--blue2);color:#fff;font-weight:800;cursor:pointer}
+
+    main{display:grid;grid-template-columns:2fr 1.3fr;gap:24px;padding:28px}
+    @media(max-width:1000px){main{grid-template-columns:1fr}}
+
+    .panel{background:var(--blueSoft);border:1px solid var(--border);border-radius:18px;padding:22px;display:grid;gap:20px}
+    .panel h2{margin:0;font-size:22px;font-weight:900;color:var(--blue1)}
+
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    label{font-size:14px;font-weight:700;color:var(--muted)}
+    input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border)}
+
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}
+    .kpi span{font-size:13px;color:var(--muted)}
+    .kpi strong{display:block;font-size:34px;font-weight:900;color:var(--blue2)}
+
+    .line{display:flex;justify-content:space-between;font-size:16px}
+    .sum{margin-top:10px;padding:22px;background:linear-gradient(90deg,var(--green),#32b768);color:#fff;border-radius:18px;font-size:34px;font-weight:900;text-align:center}
+
+    .hint{font-size:13px;background:#eef2ff;border:1px dashed var(--border);border-radius:10px;padding:12px}
+    .collapsed{display:none}
+
+    @media print{
+      body{background:#fff}
+      .modebar,.panel#internPanel,.toggleWrap{display:none}
+      main{grid-template-columns:1fr}
+      .sum{font-size:28px}
+      textarea{border:none}
+    }
+
+    /* iPhone / mobil stående tilpasning */
+    @media(max-width:700px){
+      body{
+        padding:0;
+        background:#fff;
+        font-size:16px;
+      }
+
+      .app{
+        width:100%;
+        max-width:none;
+        min-height:100vh;
+        border-radius:0;
+        box-shadow:none;
+      }
+
+      .header{
+        padding:18px 16px;
+        flex-direction:column;
+        align-items:flex-start;
+        gap:12px;
+      }
+
+      .header h1{
+        font-size:26px;
+        line-height:1.1;
+      }
+
+      .header p{
+        font-size:14px;
+      }
+
+      .header img{
+        height:38px;
+        max-width:180px;
+      }
+
+      .meta{
+        grid-template-columns:1fr;
+        padding:16px;
+        gap:12px;
+      }
+
+      .modebar{
+        position:sticky;
+        top:0;
+        z-index:10;
+        flex-direction:column;
+        align-items:stretch;
+        gap:12px;
+        padding:12px 16px;
+      }
+
+      .modes{
+        width:100%;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+      }
+
+      .modes button{
+        padding:12px 10px;
+        font-size:15px;
+      }
+
+      .actions{
+        width:100%;
+      }
+
+      .actions button{
+        width:100%;
+        padding:12px;
+        font-size:15px;
+      }
+
+      main{
+        display:block;
+        padding:16px;
+      }
+
+      .panel{
+        padding:16px;
+        margin-bottom:16px;
+        border-radius:14px;
+        gap:14px;
+      }
+
+      .panel h2{
+        font-size:20px;
+      }
+
+      .grid3,
+      .grid2{
+        grid-template-columns:1fr;
+        gap:10px;
+      }
+
+      label{
+        font-size:13px;
+      }
+
+      input,
+      select,
+      textarea{
+        min-height:46px;
+        font-size:16px;
+        padding:12px;
+      }
+
+      textarea{
+        min-height:120px;
+      }
+
+      .kpis{
+        grid-template-columns:1fr;
+        gap:10px;
+      }
+
+      .kpi{
+        padding:14px;
+      }
+
+      .kpi strong{
+        font-size:30px;
+      }
+
+      .line{
+        font-size:15px;
+        gap:12px;
+      }
+
+      .line span:last-child{
+        font-weight:800;
+        text-align:right;
+      }
+
+      .sum{
+        font-size:26px;
+        padding:18px;
+      }
+    }
+
+    @media(max-width:390px){
+      .header h1{
+        font-size:23px;
+      }
+
+      .sum{
+        font-size:23px;
+      }
+
+      .kpi strong{
+        font-size:27px;
+      }
+    }
+
+
+    .projectBox{
+      padding:16px 28px;
+      background:#ffffff;
+      border-bottom:1px solid var(--border);
+      display:grid;
+      grid-template-columns:2fr 1fr 1fr 1fr;
+      gap:12px;
+      align-items:end;
+    }
+    .projectBox button{
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      background:var(--blue2);
+      color:#fff;
+      font-weight:800;
+      cursor:pointer;
+    }
+    .projectBox button.danger{
+      background:#b42318;
+    }
+    .projectStatus{
+      grid-column:1/-1;
+      font-size:13px;
+      color:var(--muted);
+      min-height:18px;
+    }
+    @media(max-width:700px){
+      .projectBox{
+        grid-template-columns:1fr;
+        padding:16px;
+      }
+      .projectBox button{
+        width:100%;
+      }
+    }
+
+
+    .langBox{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-left:auto;
+    }
+    .langBox label{
+      color:#fff;
+      font-weight:800;
+      font-size:13px;
+    }
+    .langBox select{
+      width:auto;
+      min-width:130px;
+      padding:8px 10px;
+      border-radius:10px;
+      border:none;
+    }
+    @media(max-width:700px){
+      .langBox{
+        width:100%;
+        margin-left:0;
+      }
+      .langBox select{
+        width:100%;
+      }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1 data-i18n="appTitle">STILLAS‑KALKULATOR</h1>
+      <p data-i18n="appSubtitle">Tilbud og prisoversikt</p>
+    </div>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Aker_Solutions_logo.svg" alt="Aker Solutions logo">
+    <div class="langBox">
+      <label data-i18n="language">Språk</label>
+      <select id="languageSelect" onchange="setLanguage(this.value)">
+        <option value="no">Norsk</option>
+        <option value="en">English</option>
+        <option value="pl">Polski</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div><label data-i18n="projectName">Prosjektnavn</label><input id="prosjekt" placeholder="Prosjektnavn" data-i18n-placeholder="projectNamePlaceholder"></div>
+    <div><label data-i18n="reference">Referanse</label><input id="referanse" placeholder="Referanse / tilbudsnummer" data-i18n-placeholder="referencePlaceholder"></div>
+    <div><label data-i18n="date">Dato</label><input id="dato" type="date"></div>
+  </div>
+
+
+  <div class="projectBox">
+    <div>
+      <label data-i18n="savedProjects">Lagrede prosjekter</label>
+      <select id="prosjektListe"></select>
+    </div>
+    <button type="button" onclick="lagreSomNyttProsjekt()" data-i18n="saveAsNew">Lagre som nytt</button>
+    <button type="button" onclick="lastValgtProsjekt()" data-i18n="loadProject">Last inn</button>
+    <button type="button" class="danger" onclick="slettValgtProsjekt()" data-i18n="deleteProject">Slett</button>
+    <div class="projectStatus" id="projectStatus"></div>
+  </div>
+
+  <div class="modebar">
+    <div class="modes">
+      <button id="btnIntern" class="active" data-i18n="internal">Intern</button>
+      <button id="btnKunde" data-i18n="customer">Kunde</button>
+    </div>
+    <div class="actions">
+      <button onclick="window.print()" data-i18n="exportPdf">Eksporter PDF</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="panel" id="internPanel">
+      <h2 data-i18n="basis">Grunnlag</h2>
+      <div class="grid3">
+        <div><label data-i18n="length">Lengde (m)</label><input id="lengde" type="number" value="50" placeholder="Lengde i meter" data-i18n-placeholder="lengthPlaceholder"></div>
+        <div><label data-i18n="height">Høyde (m)</label><input id="hoyde" type="number" value="12" placeholder="Høyde i meter" data-i18n-placeholder="heightPlaceholder"></div>
+        <div><label data-i18n="width">Bredde (m)</label><input id="bredde" type="number" value="1.2" placeholder="Bredde i meter" data-i18n-placeholder="widthPlaceholder"></div>
+      </div>
+      <div class="grid2"><div><label data-i18n="complexity">Kompleksitet</label><select id="nivaa"><option value="1" data-i18n="complexity1">1 – Enkel</option><option value="2" selected data-i18n="complexity2">2 – Normal</option><option value="3" data-i18n="complexity3">3 – Kompleks</option><option value="4" data-i18n="complexity4">4 – Svært kompleks</option></select></div></div>
+      <div class="grid3">
+        <div><label data-i18n="hoursPerM3">Timer / m³</label><input id="tperm3" type="number" step="0.01" value="0.17" placeholder="Timer per m³" data-i18n-placeholder="hoursPerM3Placeholder"></div>
+        <div><label data-i18n="hourlyRate">Timepris</label><input id="timepris" type="number" value="750" placeholder="Timepris kr/t" data-i18n-placeholder="hourlyRatePlaceholder"></div>
+        <div><label data-i18n="kgPerM3">kg / m³</label><input id="kgperm3" type="number" value="25" placeholder="Kg per m³" data-i18n-placeholder="kgPerM3Placeholder"></div>
+      </div>
+      <div class="grid2">
+        <div><label data-i18n="rentRate">Leie kr/tonn/dag</label><input id="leiepris" type="number" value="61" placeholder="Leie kr/tonn/dag" data-i18n-placeholder="rentRatePlaceholder"></div>
+        <div><label data-i18n="rentDays">Leiedager</label><input id="leiedager" type="number" value="28" placeholder="Antall leiedager" data-i18n-placeholder="rentDaysPlaceholder"></div>
+      </div>
+      <div class="grid2">
+        <div><label data-i18n="crane">Kran</label><input id="krankost" type="number" value="15000" placeholder="Krankostnad kr" data-i18n-placeholder="cranePlaceholder"></div>
+        <div><label data-i18n="managementPercent">Ledelse (%)</label><input id="ledelse" type="number" value="10" placeholder="Ledelse prosent" data-i18n-placeholder="managementPlaceholder"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 data-i18n="resultOffer">Resultat / tilbud</h2>
+      <div class="kpis">
+        <div class="kpi"><span data-i18n="buildTime">Byggetid</span><strong id="byggetid">0</strong></div>
+        <div class="kpi"><span data-i18n="dismantling">Demontering</span><strong id="demontering">0</strong></div>
+        <div class="kpi"><span data-i18n="totalHours">Totalt (t)</span><strong id="totalt">0</strong></div>
+      </div>
+
+      <div class="toggleWrap">
+        <label data-i18n="customerOfferView">Visning i kundetilbud</label>
+        <select id="kundesyn">
+          <option value="detalj" data-i18n="detailedOffer">Detaljert tilbud</option>
+          <option value="forenklet" data-i18n="simpleOffer">Forenklet tilbud</option>
+        </select>
+      </div>
+
+      <div id="internPris">
+        <div class="line"><span data-i18n="work">Arbeid</span> <span><span id="arbeidskost"></span> kr</span></div>
+        <div class="line"><span data-i18n="management">Ledelse</span> <span><span id="ledelseskost"></span> kr</span></div>
+        <div class="line"><span data-i18n="rent">Leie</span> <span><span id="leiekost"></span> kr</span></div>
+        <div class="line"><span data-i18n="craneCost">Kran</span> <span><span id="krankostsum"></span> kr</span></div>
+        <div class="sum"><span data-i18n="sum">Sum</span> <span id="internpris"></span> kr</div>
+      </div>
+
+      <div id="kunde" class="collapsed">
+        <div class="hint"><strong data-i18n="customerExplanation">Forklaring til kunde</strong></div>
+        <textarea id="kundeForklaring" rows="4" data-i18n-textarea="customerText">Påslag dekker administrasjon, prosjektledelse, risiko og margin. Alle interne kostnader er inkludert. Merverdiavgift tilkommer.
+
+Leie av stillas er beregnet basert på avtalt leieperiode. Leie utover avtalt varighet vil medføre tilleggskostnader.</textarea>
+        <label data-i18n="markupPercent">Påslag (%)</label>
+        <input id="paslag" type="number" value="20" placeholder="Påslag prosent" data-i18n-placeholder="markupPlaceholder">
+        <div class="line" id="detaljKost">
+          <span data-i18n="detailsAbove">Detaljer vist over</span>
+          <span></span>
+        </div>
+        <div class="line"><span data-i18n="priceExVat">Pris eks. mva</span> <span><span id="eks"></span> kr</span></div>
+        <div class="sum"><span data-i18n="priceIncVat">Pris inkl. mva</span> <span id="ink"></span> kr</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const btnIntern=document.getElementById('btnIntern');
+const btnKunde=document.getElementById('btnKunde');
+
+// Robust element lookup for Vercel/browser compatibility.
+// Do not rely on HTML id names automatically becoming JavaScript variables.
+const el = (id) => document.getElementById(id);
+[
+  'internPanel','internPris','kunde','kundesyn','lengde','hoyde','bredde','nivaa','tperm3','timepris',
+  'kgperm3','leiepris','leiedager','krankost','ledelse','paslag','byggetid','demontering','totalt',
+  'arbeidskost','ledelseskost','leiekost','krankostsum','internpris','eks','ink','dato',
+  'prosjekt','referanse','prosjektListe','projectStatus','languageSelect','kundeForklaring'
+].forEach((id)=>{ window[id] = el(id); });
+document.getElementById('dato').valueAsDate=new Date();
+btnIntern.onclick=()=>setMode(true);
+btnKunde.onclick=()=>setMode(false);
+
+document.getElementById('kundesyn').addEventListener('change',updateKundeSyn);
+
+function setMode(isIntern){
+  internPanel.style.display=isIntern?'grid':'none';
+  internPris.style.display=isIntern?'block':'none';
+  kunde.classList.toggle('collapsed',isIntern);
+  btnIntern.classList.toggle('active',isIntern);
+  btnKunde.classList.toggle('active',!isIntern);
+}
+
+function updateKundeSyn(){
+  const v=kundesyn.value;
+  internPris.style.display=v==='detalj'?'block':'none';
+}
+
+function formatKr(value){
+  return Math.round(value).toLocaleString('no-NO');
+}
+
+function roundToNearestThousand(value){
+  return Math.round(value / 1000) * 1000;
+}
+
+function calc(){
+  const l=+lengde.value||0,h=+hoyde.value||0,b=+bredde.value||0;
+  const vol=l*h*b,f=[1,1.2,1.5,1.8][+nivaa.value-1] || 1;
+  const bygg=vol*(+tperm3.value||0)*f,demo=bygg*0.65;
+
+  byggetid.textContent=bygg.toFixed(1);
+  demontering.textContent=demo.toFixed(1);
+  totalt.textContent=(bygg+demo).toFixed(1);
+
+  const arbeid=(bygg+demo)*(+timepris.value||0);
+  const led=arbeid*(+ledelse.value||0)/100;
+  const leie=(vol*(+kgperm3.value||0)/1000)*(+leiepris.value||0)*(+leiedager.value||0);
+  const kran=+krankost.value||0;
+
+  arbeidskost.textContent=formatKr(arbeid);
+  ledelseskost.textContent=formatKr(led);
+  leiekost.textContent=formatKr(leie);
+  krankostsum.textContent=formatKr(kran);
+
+  const sum=arbeid+led+leie+kran;
+  const internRundet=roundToNearestThousand(sum);
+  internpris.textContent=formatKr(internRundet);
+
+  const kundeEks=roundToNearestThousand(internRundet*(1+(+paslag.value||0)/100));
+  const kundeInk=roundToNearestThousand(kundeEks*1.25);
+
+  eks.textContent=formatKr(kundeEks);
+  ink.textContent=formatKr(kundeInk);
+}
+
+
+const translations = {
+  no: {
+    language:'Språk',
+    appTitle:'STILLAS‑KALKULATOR',
+    appSubtitle:'Tilbud og prisoversikt',
+    projectName:'Prosjektnavn',
+    reference:'Referanse',
+    date:'Dato',
+    savedProjects:'Lagrede prosjekter',
+    saveAsNew:'Lagre som nytt',
+    loadProject:'Last inn',
+    deleteProject:'Slett',
+    internal:'Intern',
+    customer:'Kunde',
+    exportPdf:'Eksporter PDF',
+    basis:'Grunnlag',
+    length:'Lengde (m)',
+    height:'Høyde (m)',
+    width:'Bredde (m)',
+    complexity:'Kompleksitet',
+    complexity1:'1 – Enkel',
+    complexity2:'2 – Normal',
+    complexity3:'3 – Kompleks',
+    complexity4:'4 – Svært kompleks',
+    hoursPerM3:'Timer / m³',
+    hourlyRate:'Timepris',
+    kgPerM3:'kg / m³',
+    rentRate:'Leie kr/tonn/dag',
+    rentDays:'Leiedager',
+    crane:'Kran',
+    managementPercent:'Ledelse (%)',
+    resultOffer:'Resultat / tilbud',
+    buildTime:'Byggetid',
+    dismantling:'Demontering',
+    totalHours:'Totalt (t)',
+    customerOfferView:'Visning i kundetilbud',
+    detailedOffer:'Detaljert tilbud',
+    simpleOffer:'Forenklet tilbud',
+    work:'Arbeid',
+    management:'Ledelse',
+    rent:'Leie',
+    craneCost:'Kran',
+    sum:'Sum',
+    customerExplanation:'Forklaring til kunde',
+    markupPercent:'Påslag (%)',
+    detailsAbove:'Detaljer vist over',
+    priceExVat:'Pris eks. mva',
+    priceIncVat:'Pris inkl. mva',
+    projectNamePlaceholder:'Prosjektnavn',
+    referencePlaceholder:'Referanse / tilbudsnummer',
+    lengthPlaceholder:'Lengde i meter',
+    heightPlaceholder:'Høyde i meter',
+    widthPlaceholder:'Bredde i meter',
+    hoursPerM3Placeholder:'Timer per m³',
+    hourlyRatePlaceholder:'Timepris kr/t',
+    kgPerM3Placeholder:'Kg per m³',
+    rentRatePlaceholder:'Leie kr/tonn/dag',
+    rentDaysPlaceholder:'Antall leiedager',
+    cranePlaceholder:'Krankostnad kr',
+    managementPlaceholder:'Ledelse prosent',
+    markupPlaceholder:'Påslag prosent',
+    selectProject:t('selectProject'),
+    noProjectSelected:t('noProjectSelected'),
+    projectNotFound:t('projectNotFound'),
+    savedProject:'Lagret prosjekt: ',
+    autoSaved:'Automatisk lagret: ',
+    loadedProject:'Lastet inn: ',
+    deletedProject:'Slettet prosjekt: ',
+    activeProject:'Aktivt prosjekt: ',
+    unnamed:t('unnamed'),
+    customerText:'Påslag dekker administrasjon, prosjektledelse, risiko og margin. Alle interne kostnader er inkludert. Merverdiavgift tilkommer.\n\nLeie av stillas er beregnet basert på avtalt leieperiode. Leie utover avtalt varighet vil medføre tilleggskostnader.'
+  },
+  en: {
+    language:'Language',
+    appTitle:'SCAFFOLDING CALCULATOR',
+    appSubtitle:'Quotation and price overview',
+    projectName:'Project name',
+    reference:'Reference',
+    date:'Date',
+    savedProjects:'Saved projects',
+    saveAsNew:'Save as new',
+    loadProject:'Load',
+    deleteProject:'Delete',
+    internal:'Internal',
+    customer:'Customer',
+    exportPdf:'Export PDF',
+    basis:'Basis',
+    length:'Length (m)',
+    height:'Height (m)',
+    width:'Width (m)',
+    complexity:'Complexity',
+    complexity1:'1 – Simple',
+    complexity2:'2 – Normal',
+    complexity3:'3 – Complex',
+    complexity4:'4 – Very complex',
+    hoursPerM3:'Hours / m³',
+    hourlyRate:'Hourly rate',
+    kgPerM3:'kg / m³',
+    rentRate:'Rental NOK/ton/day',
+    rentDays:'Rental days',
+    crane:'Crane',
+    managementPercent:'Management (%)',
+    resultOffer:'Result / quotation',
+    buildTime:'Build time',
+    dismantling:'Dismantling',
+    totalHours:'Total (h)',
+    customerOfferView:'Customer offer view',
+    detailedOffer:'Detailed offer',
+    simpleOffer:'Simplified offer',
+    work:'Work',
+    management:'Management',
+    rent:'Rental',
+    craneCost:'Crane',
+    sum:'Total',
+    customerExplanation:'Explanation to customer',
+    markupPercent:'Markup (%)',
+    detailsAbove:'Details shown above',
+    priceExVat:'Price excl. VAT',
+    priceIncVat:'Price incl. VAT',
+    projectNamePlaceholder:'Project name',
+    referencePlaceholder:'Reference / quotation no.',
+    lengthPlaceholder:'Length in meters',
+    heightPlaceholder:'Height in meters',
+    widthPlaceholder:'Width in meters',
+    hoursPerM3Placeholder:'Hours per m³',
+    hourlyRatePlaceholder:'Hourly rate NOK/h',
+    kgPerM3Placeholder:'Kg per m³',
+    rentRatePlaceholder:'Rental NOK/ton/day',
+    rentDaysPlaceholder:'Number of rental days',
+    cranePlaceholder:'Crane cost NOK',
+    managementPlaceholder:'Management percentage',
+    markupPlaceholder:'Markup percentage',
+    selectProject:'Select project',
+    noProjectSelected:'Select a project first.',
+    projectNotFound:'Project not found.',
+    savedProject:'Saved project: ',
+    autoSaved:'Auto-saved: ',
+    loadedProject:'Loaded: ',
+    deletedProject:'Deleted project: ',
+    activeProject:'Active project: ',
+    unnamed:'Unnamed',
+    customerText:'Markup covers administration, project management, risk and margin. All internal costs are included. VAT is added.\n\nScaffolding rental is calculated based on the agreed rental period. Rental beyond the agreed period will incur additional costs.'
+  },
+  pl: {
+    language:'Język',
+    appTitle:'KALKULATOR RUSZTOWAŃ',
+    appSubtitle:'Oferta i zestawienie cen',
+    projectName:'Nazwa projektu',
+    reference:'Referencja',
+    date:'Data',
+    savedProjects:'Zapisane projekty',
+    saveAsNew:'Zapisz jako nowy',
+    loadProject:'Wczytaj',
+    deleteProject:'Usuń',
+    internal:'Wewnętrzne',
+    customer:'Klient',
+    exportPdf:'Eksportuj PDF',
+    basis:'Podstawa',
+    length:'Długość (m)',
+    height:'Wysokość (m)',
+    width:'Szerokość (m)',
+    complexity:'Złożoność',
+    complexity1:'1 – Proste',
+    complexity2:'2 – Normalne',
+    complexity3:'3 – Złożone',
+    complexity4:'4 – Bardzo złożone',
+    hoursPerM3:'Godziny / m³',
+    hourlyRate:'Stawka godzinowa',
+    kgPerM3:'kg / m³',
+    rentRate:'Wynajem NOK/tona/dzień',
+    rentDays:'Dni wynajmu',
+    crane:'Dźwig',
+    managementPercent:'Kierownictwo (%)',
+    resultOffer:'Wynik / oferta',
+    buildTime:'Czas montażu',
+    dismantling:'Demontaż',
+    totalHours:'Razem (godz.)',
+    customerOfferView:'Widok oferty dla klienta',
+    detailedOffer:'Oferta szczegółowa',
+    simpleOffer:'Oferta uproszczona',
+    work:'Praca',
+    management:'Kierownictwo',
+    rent:'Wynajem',
+    craneCost:'Dźwig',
+    sum:'Suma',
+    customerExplanation:'Wyjaśnienie dla klienta',
+    markupPercent:'Narzut (%)',
+    detailsAbove:'Szczegóły pokazane powyżej',
+    priceExVat:'Cena bez VAT',
+    priceIncVat:'Cena z VAT',
+    projectNamePlaceholder:'Nazwa projektu',
+    referencePlaceholder:'Referencja / nr oferty',
+    lengthPlaceholder:'Długość w metrach',
+    heightPlaceholder:'Wysokość w metrach',
+    widthPlaceholder:'Szerokość w metrach',
+    hoursPerM3Placeholder:'Godziny na m³',
+    hourlyRatePlaceholder:'Stawka NOK/godz.',
+    kgPerM3Placeholder:'Kg na m³',
+    rentRatePlaceholder:'Wynajem NOK/tona/dzień',
+    rentDaysPlaceholder:'Liczba dni wynajmu',
+    cranePlaceholder:'Koszt dźwigu NOK',
+    managementPlaceholder:'Procent kierownictwa',
+    markupPlaceholder:'Procent narzutu',
+    selectProject:'Wybierz projekt',
+    noProjectSelected:'Najpierw wybierz projekt.',
+    projectNotFound:'Nie znaleziono projektu.',
+    savedProject:'Zapisano projekt: ',
+    autoSaved:'Zapisano automatycznie: ',
+    loadedProject:'Wczytano: ',
+    deletedProject:'Usunięto projekt: ',
+    activeProject:'Aktywny projekt: ',
+    unnamed:'Bez nazwy',
+    customerText:'Narzut obejmuje administrację, zarządzanie projektem, ryzyko i marżę. Wszystkie koszty wewnętrzne są uwzględnione. VAT zostanie doliczony.\n\nWynajem rusztowania jest obliczany na podstawie uzgodnionego okresu wynajmu. Wynajem poza uzgodnionym okresem spowoduje dodatkowe koszty.'
+  }
+};
+
+let currentLanguage = localStorage.getItem('stillasLanguage') || 'no';
+
+function t(key){
+  return (translations[currentLanguage] && translations[currentLanguage][key]) || translations.no[key] || key;
+}
+
+function setLanguage(lang){
+  currentLanguage = lang;
+  localStorage.setItem('stillasLanguage', lang);
+  const select = document.getElementById('languageSelect');
+  if(select) select.value = lang;
+
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-placeholder');
+    el.setAttribute('placeholder', t(key));
+  });
+
+  document.querySelectorAll('[data-i18n-textarea]').forEach(el=>{
+    const key = el.getAttribute('data-i18n-textarea');
+    if(!el.dataset.userEdited || el.value.trim() === '' || Object.values(translations).some(langObj => langObj[key] === el.value)){
+      el.value = t(key);
+    }
+  });
+
+  oppdaterProsjektListe();
+}
+
+
+const STORAGE_KEY = 'stillasEpicProProjects';
+const ACTIVE_KEY = 'stillasEpicProActiveProject';
+
+function hentAlleProsjekter(){
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+}
+
+function lagreAlleProsjekter(projects){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+function hentSkjemaData(){
+  const data = {};
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.id && el.id !== 'prosjektListe') data[el.id] = el.value;
+  });
+  return data;
+}
+
+function fyllSkjema(data){
+  if(!data) return;
+  Object.keys(data).forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value = data[id];
+  });
+  calc();
+  updateKundeSyn();
+}
+
+function prosjektNavnFraSkjema(){
+  const p = (document.getElementById('prosjekt')?.value || '').trim();
+  const r = (document.getElementById('referanse')?.value || '').trim();
+  const d = (document.getElementById('dato')?.value || '').trim();
+  return p || r || d || t('unnamed');
+}
+
+function oppdaterProsjektListe(){
+  const list = document.getElementById('prosjektListe');
+  if(!list) return;
+
+  const projects = hentAlleProsjekter();
+  const active = localStorage.getItem(ACTIVE_KEY) || '';
+
+  list.innerHTML = '';
+
+  const empty = document.createElement('option');
+  empty.value = '';
+  empty.textContent = t('selectProject');
+  list.appendChild(empty);
+
+  Object.keys(projects).sort().forEach(name=>{
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    if(name === active) opt.selected = true;
+    list.appendChild(opt);
+  });
+}
+
+function settStatus(text){
+  const el = document.getElementById('projectStatus');
+  if(el) el.textContent = text || '';
+}
+
+function lagreSomNyttProsjekt(){
+  const projects = hentAlleProsjekter();
+  let name = prosjektNavnFraSkjema();
+
+  if(projects[name]){
+    const stamp = new Date().toLocaleString('no-NO').replace(',', '');
+    name = name + ' - ' + stamp;
+  }
+
+  projects[name] = hentSkjemaData();
+  lagreAlleProsjekter(projects);
+  localStorage.setItem(ACTIVE_KEY, name);
+  oppdaterProsjektListe();
+  settStatus(t('savedProject') + name);
+}
+
+function lagreAktivtProsjekt(){
+  const active = localStorage.getItem(ACTIVE_KEY);
+  if(!active) return;
+
+  const projects = hentAlleProsjekter();
+  projects[active] = hentSkjemaData();
+  lagreAlleProsjekter(projects);
+  settStatus(t('autoSaved') + active);
+}
+
+function lastValgtProsjekt(){
+  const list = document.getElementById('prosjektListe');
+  const name = list ? list.value : '';
+  if(!name){
+    settStatus(t('noProjectSelected'));
+    return;
+  }
+
+  const projects = hentAlleProsjekter();
+  if(!projects[name]){
+    settStatus(t('projectNotFound'));
+    return;
+  }
+
+  localStorage.setItem(ACTIVE_KEY, name);
+  fyllSkjema(projects[name]);
+  oppdaterProsjektListe();
+  settStatus(t('loadedProject') + name);
+}
+
+function slettValgtProsjekt(){
+  const list = document.getElementById('prosjektListe');
+  const name = list ? list.value : '';
+  if(!name){
+    settStatus(t('noProjectSelected'));
+    return;
+  }
+
+  const projects = hentAlleProsjekter();
+  delete projects[name];
+  lagreAlleProsjekter(projects);
+
+  if(localStorage.getItem(ACTIVE_KEY) === name){
+    localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  oppdaterProsjektListe();
+  settStatus(t('deletedProject') + name);
+}
+
+function lastAktivtProsjektVedStart(){
+  const projects = hentAlleProsjekter();
+  const active = localStorage.getItem(ACTIVE_KEY);
+
+  if(active && projects[active]){
+    fyllSkjema(projects[active]);
+    settStatus(t('activeProject') + active);
+  } else {
+    // Bakoverkompatibilitet fra gammel enkel lagring
+    const oldData = JSON.parse(localStorage.getItem('stillasEpicPro') || 'null');
+    if(oldData) fyllSkjema(oldData);
+  }
+}
+
+document.querySelectorAll('input,select,textarea').forEach(e=>{
+  if(e.id === 'prosjektListe') return;
+  e.addEventListener('input',()=>{if(e.id==='kundeForklaring') e.dataset.userEdited='true'; calc();lagreAktivtProsjekt();});
+  e.addEventListener('change',()=>{calc();lagreAktivtProsjekt();});
+});
+
+setLanguage(currentLanguage);
+oppdaterProsjektListe();
+lastAktivtProsjektVedStart();
+if(!dato.value) document.getElementById('dato').valueAsDate=new Date();
+calc();
+updateKundeSyn();
+</script>
+</body>
+</html>
